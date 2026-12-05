@@ -16,6 +16,7 @@ interface Flavour {
     color: string
     crust: string
     topping: Kind
+    photo?: { src?: string; srcSet?: string; alt?: string } | string
 }
 interface Props {
     flavours: Flavour[]
@@ -212,6 +213,7 @@ export default function SliceWheel(props: Props) {
         [flavours, STEP]
     )
     const f = flavours[i] || flavours[0]
+    const photo = typeof f?.photo === "string" ? { src: f.photo } : f?.photo
     const full = box.length >= 4
     const addSlice = () => setBox((b) => (b.length >= 4 ? [i] : [...b, i]))
     const boxText = box.length === 0 ? "Empty box" : full ? "Box full · ready to order" : `${box.length} of 4 in your box`
@@ -348,6 +350,21 @@ export default function SliceWheel(props: Props) {
                     </g>
                     <circle r={304} fill="url(#vc-gloss)" pointerEvents="none" />
                 </svg>
+                <AnimatePresence initial={false}>
+                    {photo?.src ? (
+                        <motion.figure
+                            key={i}
+                            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 18, rotate: -9, scale: 0.9 }}
+                            animate={{ opacity: 1, y: 0, rotate: -4, scale: 1 }}
+                            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -12, rotate: 2, scale: 0.96 }}
+                            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                            style={{ position: "absolute", left: narrow ? 0 : -12, bottom: 60, width: narrow ? "38%" : "36%", maxWidth: 230, margin: 0, padding: "8px 8px 6px", background: plate, borderRadius: 14, boxShadow: "0 22px 44px -20px rgba(43,22,17,0.5)", pointerEvents: "none", zIndex: 2 }}
+                        >
+                            <img src={photo.src} srcSet={photo.srcSet} alt={photo.alt || `A slice of ${f?.name}`} style={{ display: "block", width: "100%", aspectRatio: "4 / 3", objectFit: "cover", borderRadius: 8 }} />
+                            <figcaption style={{ ...scriptFont, fontSize: 19, lineHeight: 1.1, color: accent, textAlign: "center", marginTop: 4 }}>the real slice</figcaption>
+                        </motion.figure>
+                    ) : null}
+                </AnimatePresence>
                 <div
                     aria-hidden="true"
                     style={{ position: "absolute", left: 0, top: "calc(50% - 30px)", transform: "translateY(-50%)", background: ink, color: plate, padding: "6px 12px", borderRadius: 999, fontWeight: 700, fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase" }}
@@ -405,6 +422,7 @@ addPropertyControls(SliceWheel, {
                 color: { type: ControlType.Color, title: "Top colour" },
                 crust: { type: ControlType.Color, title: "Crust" },
                 topping: { type: ControlType.Enum, title: "Topping", options: ["plain", "pistachio", "fudge", "raspberry", "berries", "crumbs", "meringue", "caramel", "forest"] },
+                photo: { type: ControlType.ResponsiveImage, title: "Photo" },
             },
         },
     },
